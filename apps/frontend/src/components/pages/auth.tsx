@@ -13,23 +13,17 @@ import {
 } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/client";
 
-const supabase = createClient();
-
 export default function AuthPage() {
   async function login(provider: "google" | "github") {
-    const { data, error } = await supabase.auth.signInWithOAuth({
+    const supabase = createClient();
+    const { error } = await supabase.auth.signInWithOAuth({
       provider: provider,
       options: {
-        // Exchange the OAuth code for a server-side session before loading the
-        // protected dashboard page.
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: `${window.location.origin}/auth/oauth?next=/dashboard`,
       },
     });
     if (error) {
       alert("Error logging in: " + error.message);
-    } else {
-      // OAuth requires a full-page redirect to the provider.
-      window.location.assign(data.url || "/dashboard");
     }
   }
 
