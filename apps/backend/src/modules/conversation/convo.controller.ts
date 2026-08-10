@@ -67,3 +67,25 @@ export const PerplexityAskFollowUpController = async (
   // 2.5. TODO: Do some context engineering to make sure the LLM has the right context.
   // 3. stream back the response to the user
 };
+
+export const getAllConversationsController = async (
+  req: Request,
+  res: Response,
+) => {
+  const userId = req.userId;
+  // 1. Get the conversation from db
+  // 2. Create a new conversation
+  // 3. Return the conversation id
+  res.status(200).json({
+    userId,
+    message: "All conversations for the user will be returned here.",
+  });
+};
+
+export const getConversationController = async (
+  req: Request,
+  res: Response,
+) => {
+  // 1. Get the conversation from db
+  // 2. Return the conversation
+};

@@ -1,6 +1,44 @@
-import type { User } from "@supabase/supabase-js";
+"use client";
+import axios from "axios";
+import { createClient } from "@/lib/supabase/client";
+// import { createClient } from "@/lib/supabase/server";
+import { User } from "@supabase/supabase-js";
+import { useEffect, useState } from "react";
+import { BACKEND_URL } from "@/config/config";
 
-export default function DashboardPage({ user }: { user: User }) {
+const supabase = createClient();
+
+export default function DashboardPage() {
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    async function getUser() {
+      const { data, error } = await supabase.auth.getUser();
+      if (data.user) {
+        setUser(data.user);
+      }
+    }
+    getUser();
+  }, []);
+
+  useEffect(() => {
+    async function getExistingConversation() {
+      if (user) {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        const response = await axios.get(`${BACKEND_URL}/convo/conversations`, {
+          headers: {
+            Authorization: `Bearer ${session?.access_token}`,
+          },
+        });
+
+        console.log(response.data);
+      }
+    }
+    getExistingConversation();
+  }, [user]);
 
   return (
     <div>

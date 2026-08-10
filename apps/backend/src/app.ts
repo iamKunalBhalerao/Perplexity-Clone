@@ -12,10 +12,8 @@ app.get("/", (req: Request, res: Response) => {
 
 // Route Imports
 import convoRouter from "./modules/conversation/convo.route";
-import authRouter from "./modules/auth/auth.route";
 
 // Route Middleware
-app.use("/auth", authRouter);
 app.use("/convo", convoRouter);
 
 export default app;
