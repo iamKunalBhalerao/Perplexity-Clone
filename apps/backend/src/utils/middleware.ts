@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import supabaseClient from "./client";
-import type { User } from "@supabase/supabase-js";
+import { prisma } from "../db";
+import { AuthProvider } from "../generated/prisma/enums";
 
 const client = supabaseClient();
 
@@ -28,6 +29,52 @@ export default async function authMiddleware(
   if (!data) {
     return res.status(401).json({ message: "Unauthorized" });
   }
+
+  const isUserExists = await prisma.user.findUnique({
+    where: {
+      id: data.user?.id,
+      supabaseId: data.user?.id,
+    },
+  });
+
+  if (!isUserExists) {
+    if (data.user?.id && data.user?.email) {
+      try {
+        await prisma.user.create({
+          data: {
+            id: data.user?.id,
+            supabaseId: data.user?.id,
+            email: data.user?.email,
+            name: data.user?.user_metadata.full_name as string,
+            provider:
+              data.user?.app_metadata.provider === "google"
+                ? AuthProvider.GOOGLE
+                : AuthProvider.GITHUB,
+          },
+        });
+      } catch (error) {
+        return res.status(500).json({ message: "Internal Server Error" });
+      }
+    }
+  }
+
+  // if (data.user?.id && data.user?.email) {
+  //   try {
+  //     await prisma.user.create({
+  //       data: {
+  //         supabaseId: data.user?.id,
+  //         email: data.user?.email,
+  //         name: data.user?.user_metadata.full_name as string,
+  //         provider:
+  //           data.user?.app_metadata.provider === "google"
+  //             ? AuthProvider.GOOGLE
+  //             : AuthProvider.GITHUB,
+  //       },
+  //     });
+  //   } catch (error) {
+  //     return res.status(500).json({ message: "Internal Server Error" });
+  //   }
+  // }
 
   req.userId = data.user?.id;
   req.email = data.user?.email;
